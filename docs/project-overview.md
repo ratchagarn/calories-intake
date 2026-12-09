@@ -27,6 +27,7 @@
 | `targetCaloriesIntake` | `number` | `2000` | Daily calorie goal |
 | `foods` | `FoodDB[]` | `[]` | Logged foods for the current day |
 | `eatedList` | `string[]` | `[]` | IDs of foods marked as eaten |
+| `recentFoods` | `FoodDB[]` | `[]` | Recently logged foods (up to 15, deduplicated by name) |
 | `settings` | `Settings` | `{ numberKeyboardPreview: true, displayLatestUpdate: true }` | UI preferences |
 | `latestUpdate` | `string` | `''` | ISO timestamp of last food change |
 

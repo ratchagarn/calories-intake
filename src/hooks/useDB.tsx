@@ -18,9 +18,12 @@ const key = {
   targetCaloriesIntake: 'targetCaloriesIntake',
   foods: 'foods',
   eatedList: 'eatedList',
+  recentFoods: 'recentFoods',
   settings: 'settings',
   latestUpdate: 'latestUpdate',
 }
+
+const MAX_RECENT_FOODS = 15
 
 const defaultTargetCaloriesIntake = 2000
 
@@ -33,6 +36,7 @@ export const dbIsExists = () =>
   store.get(key.targetCaloriesIntake) != null &&
   store.get(key.foods) != null &&
   store.get(key.eatedList) != null &&
+  store.get(key.recentFoods) != null &&
   store.get(key.settings) != null &&
   store.get(key.latestUpdate) != null
 
@@ -41,6 +45,7 @@ export const createDB = () => {
     store.set(key.targetCaloriesIntake, defaultTargetCaloriesIntake)
   !store.get(key.foods) && store.set(key.foods, [])
   !store.get(key.eatedList) && store.set(key.eatedList, [])
+  !store.get(key.recentFoods) && store.set(key.recentFoods, [])
   !store.get(key.settings) && store.set(key.settings, defaultSettings)
   !store.get(key.latestUpdate) && store.set(key.latestUpdate, '')
 }
@@ -54,6 +59,7 @@ interface DBContextType {
   deleteFood: (id: string | string[], newFood?: FoodDB) => void
   eatedList: string[]
   toggleEatedList: (id: string) => void
+  recentFoods: FoodDB[]
   clearAllFoods: VoidFunction
   getTotalCaloriesIntake: () => number
   settings: Settings
@@ -71,6 +77,9 @@ export function DBProvider({ children }: { children: ReactNode }) {
   const [foods, setFoods] = useState<FoodDB[]>(store.get(key.foods) || [])
   const [eatedList, setEatedList] = useState<string[]>(
     store.get(key.eatedList) || []
+  )
+  const [recentFoods, setRecentFoods] = useState<FoodDB[]>(
+    store.get(key.recentFoods) || []
   )
   const [settings, setSettings] = useState<Settings>(
     store.get(key.settings) || defaultSettings
@@ -104,9 +113,21 @@ export function DBProvider({ children }: { children: ReactNode }) {
 
       store.set(key.foods, newFoods)
       setFoods(newFoods)
+
+      const normalizedName = food.name.trim().toLowerCase()
+      const newRecentFoods = [
+        food,
+        ...recentFoods.filter(
+          (item) => item.name.trim().toLowerCase() !== normalizedName
+        ),
+      ].slice(0, MAX_RECENT_FOODS)
+
+      store.set(key.recentFoods, newRecentFoods)
+      setRecentFoods(newRecentFoods)
+
       setNewLatestUpdate()
     },
-    [foods, setNewLatestUpdate]
+    [foods, recentFoods, setNewLatestUpdate]
   )
 
   const updateFood = useCallback(
@@ -202,6 +223,7 @@ export function DBProvider({ children }: { children: ReactNode }) {
     deleteFood,
     eatedList,
     toggleEatedList,
+    recentFoods,
     getTotalCaloriesIntake,
     clearAllFoods,
     settings,

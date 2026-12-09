@@ -6,6 +6,8 @@ import { debounce } from '@/helpers/debounce'
 
 import PopupTitle from '@/components/PopupTitle'
 
+import useDB from '@/hooks/useDB'
+
 import { foodPresetData, FoodPreset } from '@/constant/foodPresetData'
 
 import { FoodItemGroup } from './FoodItemGroup'
@@ -24,8 +26,15 @@ export const FoodPresetPopup: FC<FoodPresetPopupProps> = ({
   onSubmit,
   onClose,
 }) => {
+  const { recentFoods } = useDB()
   const [data, setData] = useState<FoodPreset[]>(foodPresetData)
+  const [filteredRecentFoods, setFilteredRecentFoods] =
+    useState<FoodPreset[]>(recentFoods)
   const [selectedValue, setSelectedValue] = useState<string>('')
+
+  useEffect(() => {
+    setFilteredRecentFoods(recentFoods)
+  }, [recentFoods])
 
   const debouncedSearch = useMemo(
     () =>
@@ -36,16 +45,21 @@ export const FoodPresetPopup: FC<FoodPresetPopupProps> = ({
         const result = foodPresetData.filter((item) =>
           pattern.test(item.name.toLowerCase())
         )
+        const recentResult = recentFoods.filter((item) =>
+          pattern.test(item.name.toLowerCase())
+        )
 
         setData(result)
+        setFilteredRecentFoods(recentResult)
       }, 150),
-    []
+    [recentFoods]
   )
 
   const handleOnSearchChange = (keyword: string) => {
     if (keyword.length < 2) {
       debouncedSearch.cancel()
       setData(foodPresetData)
+      setFilteredRecentFoods(recentFoods)
       return
     }
 
@@ -81,23 +95,29 @@ export const FoodPresetPopup: FC<FoodPresetPopupProps> = ({
       </SearchBarWrapper>
 
       <Content>
-        {/* <FoodItemGroup title="ใช้งานล่าสุด">
-          <CheckList
-            onChange={(val) => {
-              setSelectedValue(val[0])
-            }}
-          >
-            {recentFoods.length === 0 ? (
-              <DataNotFound>ไม่พบข้อมูล</DataNotFound>
-            ) : (
-              recentFoods.map((food) => <FoodItem key={food.id} food={food} />)
-            )}
-          </CheckList>
-        </FoodItemGroup> */}
+        {recentFoods.length > 0 && (
+          <FoodItemGroup title="ใช้งานล่าสุด">
+            <CheckList
+              value={selectedValue ? [selectedValue] : []}
+              onChange={(val) => {
+                setSelectedValue(val[0] || '')
+              }}
+            >
+              {filteredRecentFoods.length === 0 ? (
+                <DataNotFound>ไม่พบข้อมูล</DataNotFound>
+              ) : (
+                filteredRecentFoods.map((food) => (
+                  <FoodItem key={food.id} food={food} />
+                ))
+              )}
+            </CheckList>
+          </FoodItemGroup>
+        )}
         <FoodItemGroup title="ข้อมูลอาหารและวัตถุดิบ">
           <CheckList
+            value={selectedValue ? [selectedValue] : []}
             onChange={(val) => {
-              setSelectedValue(val[0])
+              setSelectedValue(val[0] || '')
             }}
           >
             {data.length === 0 ? (

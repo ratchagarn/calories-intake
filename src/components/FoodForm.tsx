@@ -22,6 +22,7 @@ import { useNumberKeyboardWithForm } from '@/hooks/useNumberKeyboardWithForm'
 
 import { FoodPreset, foodPresetData } from '@/constant/foodPresetData'
 
+import useDB from '@/hooks/useDB'
 import type { FoodDB } from '@/hooks/useDB'
 import styled from '@emotion/styled'
 
@@ -48,6 +49,7 @@ const FoodForm: FC<FoodFormProps> = ({
   onDelete,
   onClose,
 }) => {
+  const { recentFoods } = useDB()
   const [foodPresetVisible, setFoodPresetVisible] = useState<boolean>(false)
   const [quickInput, setQuickInput] = useState<string>('')
 
@@ -69,7 +71,9 @@ const FoodForm: FC<FoodFormProps> = ({
       return
     }
 
-    const selectedFood = foodPresetData.find((item) => item.id === id)
+    const selectedFood =
+      recentFoods.find((item) => item.id === id) ||
+      foodPresetData.find((item) => item.id === id)
 
     if (!selectedFood) {
       alert('Food data not found!')

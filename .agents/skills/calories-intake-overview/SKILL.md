@@ -35,6 +35,7 @@ All persistence is managed through `DBProvider` and accessed via `useDB()`.
 | `targetCaloriesIntake` | `number` | `2000` | Daily calorie target (kcal) |
 | `foods` | `FoodDB[]` | `[]` | Logged food entries for the day |
 | `eatedList` | `string[]` | `[]` | IDs of logged foods marked as eaten |
+| `recentFoods` | `FoodDB[]` | `[]` | Recently logged foods (up to 15, deduplicated by name, preserved on clear) |
 | `settings` | `Settings` | `{ numberKeyboardPreview: true, displayLatestUpdate: true }` | UI preferences |
 | `latestUpdate` | `string` | `''` | ISO timestamp of the last food mutation |
 
