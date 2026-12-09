@@ -10,7 +10,7 @@ import { MergeFoods } from '@/components/MergeFoods'
 import { nutrientValue, displayFoodQtyAndUnit } from '@/helpers/utils'
 
 import useDB from '@/hooks/useDB'
-import type { FoodDB } from 'hooks/useDB'
+import type { FoodDB } from '@/hooks/useDB'
 
 import { monospaceFonts } from '@/constant/monospaceFont'
 

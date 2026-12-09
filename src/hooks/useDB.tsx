@@ -73,7 +73,7 @@ export function DBProvider({ children }: { children: ReactNode }) {
     store.get(key.eatedList) || []
   )
   const [settings, setSettings] = useState<Settings>(
-    store.get(key.settings) || {}
+    store.get(key.settings) || defaultSettings
   )
   const [latestUpdate, setLatestUpdate] = useState<string>(
     store.get(key.latestUpdate) || ''
@@ -179,6 +179,7 @@ export function DBProvider({ children }: { children: ReactNode }) {
 
     store.set(key.eatedList, [])
     setEatedList([])
+    store.set(key.latestUpdate, '')
     setLatestUpdate('')
   }, [])
 

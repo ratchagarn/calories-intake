@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react'
 import {
   Popup,
   List,
@@ -15,8 +16,6 @@ import useDB from '@/hooks/useDB'
 import PopupTitle from '@/components/PopupTitle'
 import { foodPresetData, exportFoodsToJSON } from '@/constant/foodPresetData'
 
-const inputId = 'targetCaloriesIntake'
-
 interface SettingsPopupProps {
   visible?: boolean
   onClose?: VoidFunction
@@ -30,6 +29,13 @@ const SettingsPopup = ({ visible, onClose }: SettingsPopupProps) => {
     updateSettings,
     restoreSettings,
   } = useDB()
+  const [targetInput, setTargetInput] = useState<string>(
+    targetCaloriesIntake.toString()
+  )
+
+  useEffect(() => {
+    setTargetInput(targetCaloriesIntake.toString())
+  }, [targetCaloriesIntake])
   const handleOnSwitchChange = (name: string) => (checked: boolean) => {
     updateSettings({
       ...settings,
@@ -65,18 +71,12 @@ const SettingsPopup = ({ visible, onClose }: SettingsPopupProps) => {
               size="mini"
               color="primary"
               onClick={() => {
-                const input = document.getElementById(inputId) as
-                  | HTMLInputElement
-                  | undefined
+                updateTargetCaloriesIntake(Number(targetInput))
 
-                if (input) {
-                  updateTargetCaloriesIntake(Number(input.value))
-
-                  Toast.show({
-                    content: 'Saved Success',
-                    duration: 500,
-                  })
-                }
+                Toast.show({
+                  content: 'Saved Success',
+                  duration: 500,
+                })
               }}
             >
               Save
@@ -84,10 +84,10 @@ const SettingsPopup = ({ visible, onClose }: SettingsPopupProps) => {
           }
         >
           <InputTargetCaloriesIntake
-            id={inputId}
             placeholder="0"
             pattern="[0-9]*"
-            defaultValue={targetCaloriesIntake.toString()}
+            value={targetInput}
+            onChange={setTargetInput}
           />
         </List.Item>
         <List.Item

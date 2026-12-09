@@ -3,9 +3,7 @@ import { Input, Popup, Button, FloatingBubble, Toast } from 'antd-mobile'
 import { CheckOutline, CloseOutline, ShrinkOutline } from 'antd-mobile-icons'
 import { v4 as uuidv4 } from 'uuid'
 
-import type { FoodDB } from 'hooks/useDB'
-
-const MERGE_FOODS_NAME = 'MERGE_FOODS_NAME'
+import type { FoodDB } from '@/hooks/useDB'
 
 interface MergeFoodsProps {
   mode: MergeFoodBubbleProps['mode']
@@ -21,13 +19,11 @@ export const MergeFoods = ({
   onMerged,
 }: MergeFoodsProps) => {
   const [popupVisible, setPopupVisible] = useState(false)
+  const [mergeName, setMergeName] = useState('')
 
-  const handleOpenPopup = useCallback(async () => {
+  const handleOpenPopup = useCallback(() => {
+    setMergeName('')
     setPopupVisible(true)
-    const input = await getInput()
-    setTimeout(() => {
-      input.focus()
-    }, 500)
   }, [])
 
   return (
@@ -43,18 +39,19 @@ export const MergeFoods = ({
         >
           <label>Merge Food Name</label>
           <Input
-            id={MERGE_FOODS_NAME}
+            value={mergeName}
+            onChange={setMergeName}
             placeholder="Please fill merge food name..."
           />
           <Button
             style={{ marginTop: 16 }}
             color="primary"
-            onClick={async () => {
-              const input = await getInput()
-              input.focus()
+            onClick={() => {
+              const trimmedName = mergeName.trim()
 
-              if (input?.value) {
-                onMerged(input.value)
+              if (trimmedName) {
+                onMerged(trimmedName)
+                setMergeName('')
                 setPopupVisible(false)
                 Toast.show({
                   content: 'Merge successed!',
@@ -67,6 +64,7 @@ export const MergeFoods = ({
           </Button>
           <Button
             onClick={() => {
+              setMergeName('')
               setPopupVisible(false)
             }}
           >
@@ -108,14 +106,6 @@ export const MergeFoods = ({
 }
 
 MergeFoods.useMergeFoods = useMergeFoods
-
-async function getInput(): Promise<HTMLInputElement> {
-  return new Promise((resolve) => {
-    setTimeout(() => {
-      resolve(document.getElementById(MERGE_FOODS_NAME) as HTMLInputElement)
-    })
-  })
-}
 
 function getBubbleStyles(right = 16, invert = false) {
   const baseStyles = {
@@ -160,21 +150,26 @@ export function useMergeFoods() {
   )
 
   const createMergeFoods = (name: string): FoodDB => {
-    const totalNutrients = selectedFoods.reduce(
+    const rawTotals = selectedFoods.reduce(
       (acc, current) => {
-        // ดึง multiplier ของอาหารจานปัจจุบันออกมา (กำหนดค่าเริ่มต้นเป็น 1 เผื่อกรณีไม่มีข้อมูล)
         const m = current.multiplier ?? 1
 
         return {
-          // คูณ multiplier แล้วปัดเศษขึ้นด้วย Math.ceil ในแต่ละรอบ
-          carb: acc.carb + Math.ceil(current.carb * m),
-          pro: acc.pro + Math.ceil(current.pro * m),
-          fat: acc.fat + Math.ceil(current.fat * m),
-          kcal: acc.kcal + Math.ceil(current.kcal * m),
+          carb: acc.carb + current.carb * m,
+          pro: acc.pro + current.pro * m,
+          fat: acc.fat + current.fat * m,
+          kcal: acc.kcal + current.kcal * m,
         }
       },
       { carb: 0, pro: 0, fat: 0, kcal: 0 }
     )
+
+    const totalNutrients = {
+      carb: Math.round(rawTotals.carb),
+      pro: Math.round(rawTotals.pro),
+      fat: Math.round(rawTotals.fat),
+      kcal: Math.round(rawTotals.kcal),
+    }
 
     return {
       id: uuidv4(),
