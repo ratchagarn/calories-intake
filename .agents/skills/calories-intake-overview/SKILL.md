@@ -57,7 +57,7 @@ All persistence is managed through `DBProvider` and accessed via `useDB()`.
 - `src/components/MergeFoods.tsx`: Floating bubble workflow (`useMergeFoods`) to select multiple logged items and merge them into a single `COOKED` entry (`unit: 'srv'`, `qty: 1`, `multiplier: 1`) using `Math.ceil` per item's scaled nutrients.
 - `src/components/SettingsPopup.tsx`: Target kcal editor, settings toggles, restore defaults, and JSON export (`exportFoodsToJSON`).
 - `src/constant/foodDatabase.ts` & `src/constant/foodPresetData.ts`: Built-in food/ingredient preset catalog and compact `f(name, qty, state, nutrients)` helper (`"kcal:carb|pro|fat"`).
-- `src/helpers/utils.ts`: `nutrientValue`, `displayFoodQtyAndUnit`, `calculateKCAL` (`carb * 4 + pro * 4 + fat * 9`), `createRenderKey`.
+- `src/helpers/utils.ts`: `nutrientValue`, `displayFoodQtyAndUnit`, `calculateKCAL` (`carb * 4 + pro * 4 + fat * 9`), `parseQuickFoodInput` (one-line food shorthand parser), `createRenderKey`.
 
 ## Key Conventions & Notes
 

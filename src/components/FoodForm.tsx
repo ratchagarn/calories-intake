@@ -9,13 +9,14 @@ import {
   Dialog,
   Space,
   NumberKeyboard,
+  Toast,
 } from 'antd-mobile'
 import { v4 as uuidv4 } from 'uuid'
 
 import PopupTitle from '@/components/PopupTitle'
 import { FoodPresetPopup } from '@/components/food-preset-popup'
 
-import { calculateKCAL } from '@/helpers/utils'
+import { calculateKCAL, parseQuickFoodInput } from '@/helpers/utils'
 
 import { useNumberKeyboardWithForm } from '@/hooks/useNumberKeyboardWithForm'
 
@@ -48,6 +49,7 @@ const FoodForm: FC<FoodFormProps> = ({
   onClose,
 }) => {
   const [foodPresetVisible, setFoodPresetVisible] = useState<boolean>(false)
+  const [quickInput, setQuickInput] = useState<string>('')
 
   const [form] = Form.useForm<FoodDB>()
 
@@ -91,10 +93,26 @@ const FoodForm: FC<FoodFormProps> = ({
 
   const setUnit = (unit: string) => () => form.setFieldsValue({ unit })
 
+  const handleOnQuickFill = () => {
+    const parsed = parseQuickFoodInput(quickInput)
+
+    if (!parsed) {
+      Toast.show({
+        content: 'Format: Name [qtyUnit] carb pro fat',
+      })
+      return
+    }
+
+    form.setFieldsValue(parsed)
+    setQuickInput('')
+    onNumberKeyboardClose()
+  }
+
   const handleOnClose = () => {
     onClose?.()
 
     onNumberKeyboardClose()
+    setQuickInput('')
     form.resetFields()
   }
 
@@ -172,6 +190,28 @@ const FoodForm: FC<FoodFormProps> = ({
             >
               Select from preset
             </Button>
+          </Form.Item>
+
+          <Form.Item
+            label="Quick Fill"
+            extra={
+              <Button
+                size="mini"
+                color="primary"
+                disabled={!quickInput.trim()}
+                onClick={handleOnQuickFill}
+              >
+                Fill
+              </Button>
+            }
+          >
+            <Input
+              value={quickInput}
+              onChange={setQuickInput}
+              placeholder="ข้าวมันไก่ 1จาน 60 25 20"
+              onFocus={onNumberKeyboardClose}
+              onEnterPress={handleOnQuickFill}
+            />
           </Form.Item>
 
           <Form.Item name="name" label="Name" rules={[{ required: true }]}>

@@ -35,7 +35,7 @@
 - **Summary (`src/components/SummaryCalories.tsx`)**: Displays Intake, Remaining, and Target kcal.
 - **Actions (`src/components/ActionsRow.tsx`)**: Opens `FoodForm` to add food, or clears all logged foods with confirmation.
 - **Food List (`src/components/FoodList.tsx`)**: Displays logged foods and macro totals (CARB, PRO, FAT). Clicking a food name opens edit mode; clicking numeric cells toggles eaten status.
-- **Food Form (`src/components/FoodForm.tsx`)**: Create, update, or delete food items with `NumberKeyboard` (`src/hooks/useNumberKeyboardWithForm.ts`), macro-to-kcal calculation (`src/helpers/utils.ts`), and preset selection (`src/components/food-preset-popup/FoodPresetPopup.tsx`).
+- **Food Form (`src/components/FoodForm.tsx`)**: Create, update, or delete food items with `NumberKeyboard` (`src/hooks/useNumberKeyboardWithForm.ts`), macro-to-kcal calculation and quick one-line fill (`parseQuickFoodInput` in `src/helpers/utils.ts`), and preset selection (`src/components/food-preset-popup/FoodPresetPopup.tsx`).
 - **Preset Database (`src/constant/foodDatabase.ts`, `src/constant/foodPresetData.ts`)**: Built-in food/ingredient catalog and JSON export helper (`exportFoodsToJSON`).
 - **Merge Foods (`src/components/MergeFoods.tsx`)**: Floating action bubble to select multiple logged foods and combine them into a single `COOKED` serving (`unit: 'srv'`).
 - **Settings (`src/components/SettingsPopup.tsx`)**: Edit target calories, toggle UI settings, restore default settings, and export preset food data as JSON.
