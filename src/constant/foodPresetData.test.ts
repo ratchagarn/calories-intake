@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
-import { f, foodPresetData, type FoodState } from '@/constant/foodPresetData'
+import {
+  createFoodPresetId,
+  f,
+  foodPresetData,
+  type FoodState,
+} from '@/constant/foodPresetData'
 
 describe('f() food shorthand parser', () => {
   it('parses qty, unit, state, kcal, and macros', () => {
@@ -46,5 +51,13 @@ describe('foodPresetData integrity', () => {
       expect(Number.isFinite(item.pro) && item.pro >= 0).toBe(true)
       expect(Number.isFinite(item.fat) && item.fat >= 0).toBe(true)
     }
+  })
+
+  it('generates deterministic unique IDs for all presets', () => {
+    const first = foodPresetData[0]
+    expect(createFoodPresetId(first)).toBe(first.id)
+
+    const uniqueIds = new Set(foodPresetData.map((item) => item.id))
+    expect(uniqueIds.size).toBe(foodPresetData.length)
   })
 })

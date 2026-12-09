@@ -1,6 +1,8 @@
-import { v4 as uuidv4 } from 'uuid'
+import { v5 as uuidv5 } from 'uuid'
 
 import { foodDatabase } from './foodDatabase'
+
+const FOOD_PRESET_NAMESPACE = 'c3f1e2a4-8b5d-4e9f-9a1c-2d4e6f8a0b1c'
 
 export type FoodState = 'RAW' | 'COOKED' | 'UNKNOWN'
 
@@ -20,9 +22,16 @@ export interface FoodPreset extends Food {
   multiplier: number
 }
 
+export const createFoodPresetId = (
+  food: Pick<Food, 'name' | 'qty' | 'unit' | 'state'>
+): string => {
+  const key = `${food.name.trim()}|${food.qty}|${food.unit.trim()}|${food.state}`
+  return uuidv5(key, FOOD_PRESET_NAMESPACE)
+}
+
 export const foodPresetData: FoodPreset[] = foodDatabase.map((food) => ({
   ...food,
-  id: uuidv4(),
+  id: createFoodPresetId(food),
   multiplier: 1,
 }))
 

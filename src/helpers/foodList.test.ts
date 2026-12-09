@@ -20,8 +20,22 @@ const makeFood = (overrides: Partial<FoodDB> = {}): FoodDB => ({
 describe('mergeFoods', () => {
   it('sums scaled macros and rounds after summing', () => {
     const foods: FoodDB[] = [
-      makeFood({ id: '1', carb: 10, pro: 10, fat: 3, kcal: 107, multiplier: 0.5 }),
-      makeFood({ id: '2', carb: 10, pro: 10, fat: 3, kcal: 107, multiplier: 0.5 }),
+      makeFood({
+        id: '1',
+        carb: 10,
+        pro: 10,
+        fat: 3,
+        kcal: 107,
+        multiplier: 0.5,
+      }),
+      makeFood({
+        id: '2',
+        carb: 10,
+        pro: 10,
+        fat: 3,
+        kcal: 107,
+        multiplier: 0.5,
+      }),
     ]
 
     const merged = mergeFoods(foods, 'Lunch Set')
