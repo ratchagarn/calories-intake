@@ -4,7 +4,7 @@
 
 ## Tech Stack
 
-- **Frontend**: React 17, TypeScript 4.4, Vite 2.7 (`@` alias -> `src/`)
+- **Frontend**: React 17, TypeScript 5.5, Vite 2.7 (`@` alias -> `src/`)
 - **UI**: `antd-mobile` v5, `antd-mobile-icons`, `@emotion/styled`, `@emotion/react`
 - **Utilities**: `store`, `dayjs`, `numeral`, `uuid`, `clsx`, `escape-string-regexp`
 

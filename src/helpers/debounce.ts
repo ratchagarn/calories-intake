@@ -1,9 +1,9 @@
-type DebouncedFunction<T extends (...args: any[]) => void> = {
+type DebouncedFunction<T extends (...args: never[]) => void> = {
   (...args: Parameters<T>): void
   cancel: () => void
 }
 
-export function debounce<T extends (...args: any[]) => void>(
+export function debounce<T extends (...args: never[]) => void>(
   func: T,
   wait: number
 ): DebouncedFunction<T> {

@@ -91,9 +91,14 @@ export const parseQuickFoodInput = (input: string): ParsedQuickFood | null => {
   let fat: number
 
   if (trailingNumbers.length === 4) {
-    ;[kcal, carb, pro, fat] = trailingNumbers
+    kcal = trailingNumbers[0]
+    carb = trailingNumbers[1]
+    pro = trailingNumbers[2]
+    fat = trailingNumbers[3]
   } else {
-    ;[carb, pro, fat] = trailingNumbers
+    carb = trailingNumbers[0]
+    pro = trailingNumbers[1]
+    fat = trailingNumbers[2]
     kcal = Math.round(calculateKCAL({ carb, pro, fat }))
   }
 

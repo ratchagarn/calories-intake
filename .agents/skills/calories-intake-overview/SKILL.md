@@ -13,7 +13,7 @@ description: >-
 
 ## Tech Stack & Tooling
 
-- **Framework**: React 17 + TypeScript 4.4 + Vite 2.7
+- **Framework**: React 17 + TypeScript 5.5 + Vite 2.7
 - **Path Alias**: `@` maps to `src/` (configured in `vite.config.ts`)
 - **UI & Styling**: `antd-mobile` v5, `antd-mobile-icons`, `@emotion/styled`, `@emotion/react`
 - **Utilities**: `store` (localStorage wrapper), `dayjs`, `numeral`, `uuid`, `clsx`, `escape-string-regexp`
