@@ -1,6 +1,6 @@
 import numeral from 'numeral'
 
-import type { FoodDB } from '@/hooks/useDB'
+import type { FoodPreset } from '@/constant/foodPresetData'
 
 export const nutrientValue = (
   num: number,
@@ -14,8 +14,10 @@ export const nutrientValue = (
 
 export const createRenderKey = () => new Date().getTime().toString()
 
-export const displayFoodQtyAndUnit = (food: FoodDB): string => {
-  const { qty, unit, multiplier } = food
+export const displayFoodQtyAndUnit = (
+  food: Pick<FoodPreset, 'qty' | 'unit' | 'multiplier'>
+): string => {
+  const { qty, unit, multiplier = 1 } = food
 
   const space = /[a-z]/i.test(unit) ? '' : ' '
   const totalQty = qty * multiplier

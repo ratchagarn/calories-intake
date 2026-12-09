@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { NoticeBar, Toast } from 'antd-mobile'
+import { Button, NoticeBar, Toast } from 'antd-mobile'
 import styled from '@emotion/styled'
 import dayjs from 'dayjs'
 import { clsx } from 'clsx'
@@ -27,6 +27,8 @@ const FoodList = ({ foods }: FoodListProps) => {
     toggleEatedList,
     latestUpdate,
     settings,
+    canUndoClear,
+    undoClearAllFoods,
   } = useDB()
   const [foodFormVisible, setFoodFormVisible] = useState<boolean>(false)
   const [formValues, setFormValues] = useState<FoodDB>()
@@ -138,10 +140,30 @@ const FoodList = ({ foods }: FoodListProps) => {
         </tbody>
       </Table>
 
-      {settings.displayLatestUpdate && latestUpdate && (
+      {canUndoClear ? (
         <LatestUpdate>
-          Latest update: {dayjs(latestUpdate).format('YYYY-MM-DD HH:mm:ss')}
+          <Button
+            size="small"
+            fill="outline"
+            color="primary"
+            onClick={() => {
+              undoClearAllFoods()
+              Toast.show({
+                content: 'Restored foods',
+                duration: 800,
+              })
+            }}
+          >
+            Undo
+          </Button>
         </LatestUpdate>
+      ) : (
+        settings.displayLatestUpdate &&
+        latestUpdate && (
+          <LatestUpdate>
+            Latest update: {dayjs(latestUpdate).format('YYYY-MM-DD HH:mm:ss')}
+          </LatestUpdate>
+        )
       )}
 
       <FoodForm

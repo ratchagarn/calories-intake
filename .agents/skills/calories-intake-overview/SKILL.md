@@ -53,7 +53,7 @@ All persistence is managed through `DBProvider` and accessed via `useDB()`.
 - `src/components/Layout.tsx`: Top `NavBar` and settings trigger (`SettingsPopup`).
 - `src/components/SummaryCalories.tsx`: 3-column summary card (Intake, Remain, Target kcal).
 - `src/components/ActionsRow.tsx`: "Add Food" button (opens `FoodForm`) and reset/clear-all button (`clearAllFoods`).
-- `src/components/FoodList.tsx`: Daily food table with macro totals (CARB, PRO, FAT). Tapping a food name opens `FoodForm` in edit mode; tapping numeric columns toggles `eatedList` (strikethrough).
+- `src/components/FoodList.tsx`: Daily food table with macro totals (CARB, PRO, FAT). Tapping a food name opens `FoodForm` in edit mode; tapping numeric columns toggles `eatedList` (strikethrough). After `clearAllFoods()`, shows an in-memory `Undo` button in place of `Latest update` until a new food is added or the browser refreshes.
 - `src/components/FoodForm.tsx`: Popup form for creating, editing, or deleting a food entry. Integrates `NumberKeyboard` via `src/hooks/useNumberKeyboardWithForm.ts`, macro-to-kcal calculation (`calculateKCAL` in `src/helpers/utils.ts`), and `FoodPresetPopup`.
 - `src/components/food-preset-popup/`: Searchable preset picker (`FoodPresetPopup.tsx`, `FoodItemGroup.tsx`, `FoodItem.tsx`) with debounced search (`src/helpers/debounce.ts`).
 - `src/components/MergeFoods.tsx`: Floating bubble workflow (`useMergeFoods`) to select multiple logged items and merge them into a single `COOKED` entry (`unit: 'srv'`, `qty: 1`, `multiplier: 1`) using `Math.ceil` per item's scaled nutrients.

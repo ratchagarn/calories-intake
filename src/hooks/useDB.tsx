@@ -18,6 +18,12 @@ export interface Settings {
   displayLatestUpdate: boolean
 }
 
+interface ClearBackup {
+  foods: FoodDB[]
+  eatedList: string[]
+  latestUpdate: string
+}
+
 const key = {
   targetCaloriesIntake: 'targetCaloriesIntake',
   foods: 'foods',
@@ -63,6 +69,8 @@ interface DBContextType {
   toggleEatedList: (id: string) => void
   recentFoods: FoodDB[]
   clearAllFoods: VoidFunction
+  canUndoClear: boolean
+  undoClearAllFoods: VoidFunction
   getTotalCaloriesIntake: () => number
   settings: Settings
   updateSettings: (newSettings: Settings) => void
@@ -89,6 +97,7 @@ export function DBProvider({ children }: { children: ReactNode }) {
   const [latestUpdate, setLatestUpdate] = useState<string>(
     store.get(key.latestUpdate) || ''
   )
+  const [clearBackup, setClearBackup] = useState<ClearBackup | null>(null)
 
   const getCurrentTime = () => dayjs().format()
 
@@ -124,6 +133,7 @@ export function DBProvider({ children }: { children: ReactNode }) {
 
       store.set(key.recentFoods, newRecentFoods)
       setRecentFoods(newRecentFoods)
+      setClearBackup(null)
 
       setNewLatestUpdate()
     },
@@ -195,6 +205,14 @@ export function DBProvider({ children }: { children: ReactNode }) {
   }, [foods])
 
   const clearAllFoods = useCallback(() => {
+    if (foods.length > 0) {
+      setClearBackup({
+        foods,
+        eatedList,
+        latestUpdate,
+      })
+    }
+
     store.set(key.foods, [])
     setFoods([])
 
@@ -202,7 +220,24 @@ export function DBProvider({ children }: { children: ReactNode }) {
     setEatedList([])
     store.set(key.latestUpdate, '')
     setLatestUpdate('')
-  }, [])
+  }, [foods, eatedList, latestUpdate])
+
+  const undoClearAllFoods = useCallback(() => {
+    if (!clearBackup) {
+      return
+    }
+
+    store.set(key.foods, clearBackup.foods)
+    setFoods(clearBackup.foods)
+
+    store.set(key.eatedList, clearBackup.eatedList)
+    setEatedList(clearBackup.eatedList)
+
+    store.set(key.latestUpdate, clearBackup.latestUpdate)
+    setLatestUpdate(clearBackup.latestUpdate)
+
+    setClearBackup(null)
+  }, [clearBackup])
 
   const updateSettings = useCallback((newSettings: Settings) => {
     store.set(key.settings, newSettings)
@@ -226,6 +261,8 @@ export function DBProvider({ children }: { children: ReactNode }) {
     recentFoods,
     getTotalCaloriesIntake,
     clearAllFoods,
+    canUndoClear: clearBackup !== null,
+    undoClearAllFoods,
     settings,
     updateSettings,
     restoreSettings,

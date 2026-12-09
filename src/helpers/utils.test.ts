@@ -51,6 +51,9 @@ describe('displayFoodQtyAndUnit', () => {
     expect(
       displayFoodQtyAndUnit({ ...baseFood, qty: 1, unit: 'จาน', multiplier: 2 })
     ).toBe('2 จาน')
+    expect(
+      displayFoodQtyAndUnit({ qty: 1, unit: 'จาน', multiplier: 1.5 })
+    ).toBe('1.50 จาน')
   })
 })
 

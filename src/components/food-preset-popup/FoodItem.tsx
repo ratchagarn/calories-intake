@@ -1,21 +1,22 @@
 import { CheckList } from 'antd-mobile'
+import styled from '@emotion/styled'
 
 import { FoodPreset } from '@/constant/foodPresetData'
-import styled from '@emotion/styled'
+import { displayFoodQtyAndUnit } from '@/helpers/utils'
 
 interface FoodItemProps {
   food: FoodPreset
 }
 
 export const FoodItem = ({ food }: FoodItemProps) => {
-  const { id, name, state, qty, unit } = food
+  const { id, name, state } = food
 
   return (
     <CheckList.Item value={id}>
       <FoodItemContent>
         <FoodName>{name}</FoodName>
         <FoodQty>
-          {qty} {unit}
+          {displayFoodQtyAndUnit(food)}
           <FoodState>({state.slice(0, 1)})</FoodState>
         </FoodQty>
       </FoodItemContent>
