@@ -4,6 +4,10 @@ import { createContext, useContext, useState, useCallback } from 'react'
 import store from 'store'
 import dayjs from 'dayjs'
 import { FoodPreset } from '@/constant/foodPresetData'
+import {
+  addToRecentFoods,
+  DEFAULT_MAX_RECENT_FOODS,
+} from '@/helpers/foodList'
 
 export interface FoodDB extends FoodPreset {
   updatedAt?: string
@@ -22,8 +26,6 @@ const key = {
   settings: 'settings',
   latestUpdate: 'latestUpdate',
 }
-
-const MAX_RECENT_FOODS = 15
 
 const defaultTargetCaloriesIntake = 2000
 
@@ -114,13 +116,11 @@ export function DBProvider({ children }: { children: ReactNode }) {
       store.set(key.foods, newFoods)
       setFoods(newFoods)
 
-      const normalizedName = food.name.trim().toLowerCase()
-      const newRecentFoods = [
+      const newRecentFoods = addToRecentFoods(
+        recentFoods,
         food,
-        ...recentFoods.filter(
-          (item) => item.name.trim().toLowerCase() !== normalizedName
-        ),
-      ].slice(0, MAX_RECENT_FOODS)
+        DEFAULT_MAX_RECENT_FOODS
+      )
 
       store.set(key.recentFoods, newRecentFoods)
       setRecentFoods(newRecentFoods)

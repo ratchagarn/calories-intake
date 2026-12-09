@@ -1,8 +1,8 @@
 import { useState, useCallback } from 'react'
 import { Input, Popup, Button, FloatingBubble, Toast } from 'antd-mobile'
 import { CheckOutline, CloseOutline, ShrinkOutline } from 'antd-mobile-icons'
-import { v4 as uuidv4 } from 'uuid'
 
+import { mergeFoods } from '@/helpers/foodList'
 import type { FoodDB } from '@/hooks/useDB'
 
 interface MergeFoodsProps {
@@ -150,36 +150,7 @@ export function useMergeFoods() {
   )
 
   const createMergeFoods = (name: string): FoodDB => {
-    const rawTotals = selectedFoods.reduce(
-      (acc, current) => {
-        const m = current.multiplier ?? 1
-
-        return {
-          carb: acc.carb + current.carb * m,
-          pro: acc.pro + current.pro * m,
-          fat: acc.fat + current.fat * m,
-          kcal: acc.kcal + current.kcal * m,
-        }
-      },
-      { carb: 0, pro: 0, fat: 0, kcal: 0 }
-    )
-
-    const totalNutrients = {
-      carb: Math.round(rawTotals.carb),
-      pro: Math.round(rawTotals.pro),
-      fat: Math.round(rawTotals.fat),
-      kcal: Math.round(rawTotals.kcal),
-    }
-
-    return {
-      id: uuidv4(),
-      name,
-      unit: 'srv',
-      qty: 1,
-      multiplier: 1,
-      state: 'COOKED',
-      ...totalNutrients,
-    }
+    return mergeFoods(selectedFoods, name)
   }
 
   return {

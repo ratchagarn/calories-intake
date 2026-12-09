@@ -19,6 +19,7 @@ description: >-
 - **Utilities**: `store` (localStorage wrapper), `dayjs`, `numeral`, `uuid`, `clsx`, `escape-string-regexp`
 - **Dev Server**: `yarn dev` (runs on `http://localhost:3500`)
 - **Build & Type Check**: `yarn build` (`tsc && vite build`)
+- **Tests**: `yarn test` (`vitest run`) and `yarn test:watch` (see `docs/testing.md`)
 
 ## Application Bootstrap
 
