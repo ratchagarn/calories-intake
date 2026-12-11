@@ -110,10 +110,36 @@ describe('parseQuickFoodInput', () => {
     })
   })
 
+  it('supports comma, semicolon, slash, and mixed nutrient separators', () => {
+    const expected = {
+      name: 'ข้าวมันไก่',
+      qty: 1,
+      unit: 'จาน',
+      carb: 60,
+      pro: 25,
+      fat: 20,
+      kcal: 520,
+      multiplier: 1,
+    }
+
+    expect(parseQuickFoodInput('ข้าวมันไก่ 1จาน 60,25,20')).toEqual(expected)
+    expect(parseQuickFoodInput('ข้าวมันไก่ 1จาน 60;25;20')).toEqual(expected)
+    expect(parseQuickFoodInput('ข้าวมันไก่ 1จาน 60/25/20')).toEqual(expected)
+    expect(parseQuickFoodInput('ข้าวมันไก่ 1จาน 60, 25 / 20')).toEqual(expected)
+    expect(parseQuickFoodInput('ข้าวมันไก่ 1จาน 520:60/25/20')).toEqual(
+      expected
+    )
+    expect(parseQuickFoodInput('ข้าว/ไก่ 1จาน 60/25/20')).toEqual({
+      ...expected,
+      name: 'ข้าว/ไก่',
+    })
+  })
+
   it('returns null for invalid inputs', () => {
     expect(parseQuickFoodInput('')).toBeNull()
     expect(parseQuickFoodInput('ข้าวมันไก่ 60 25')).toBeNull()
     expect(parseQuickFoodInput('60 25 20')).toBeNull()
     expect(parseQuickFoodInput('100 60 25 20')).toBeNull()
+    expect(parseQuickFoodInput('100/60/25/20')).toBeNull()
   })
 })

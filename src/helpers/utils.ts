@@ -55,66 +55,75 @@ export interface ParsedQuickFood {
   multiplier: number
 }
 
-const NUMBER_TOKEN_REGEX = /^\d+(\.\d{1,2})?$/
 const QTY_UNIT_REGEX = /^(\d+(?:\.\d{1,2})?)([^\d\s].*)$/
+const NUMBER_PART = '(\\d+(?:\\.\\d{1,2})?)'
+const SEP_PART = '(?:\\s*[,;/|:]\\s*|\\s+)'
+const FOUR_NUMBERS_ONLY_REGEX = new RegExp(
+  `^${NUMBER_PART}${SEP_PART}${NUMBER_PART}${SEP_PART}${NUMBER_PART}${SEP_PART}${NUMBER_PART}$`
+)
+const TRAILING_FOUR_NUTRIENTS_REGEX = new RegExp(
+  `^(.+?)(?:\\s+|[,;/|:]\\s*)${NUMBER_PART}${SEP_PART}${NUMBER_PART}${SEP_PART}${NUMBER_PART}${SEP_PART}${NUMBER_PART}$`
+)
+const TRAILING_THREE_NUTRIENTS_REGEX = new RegExp(
+  `^(.+?)(?:\\s+|[,;/|:]\\s*)${NUMBER_PART}${SEP_PART}${NUMBER_PART}${SEP_PART}${NUMBER_PART}$`
+)
 
 /**
  * Parse a compact one-line food string such as:
  * - "ข้าวมันไก่ 1จาน 60 25 20" (carb, pro, fat -> auto kcal)
+ * - "ข้าวมันไก่ 1จาน 60/25/20" or "60,25,20" or "60;25;20"
  * - "ข้าวมันไก่ 1จาน 520 60 25 20" (explicit kcal, carb, pro, fat)
  * - "ข้าวมันไก่ 60 25 20" (defaults to 1 srv)
  */
 export const parseQuickFoodInput = (input: string): ParsedQuickFood | null => {
-  const tokens = input.trim().split(/\s+/).filter(Boolean)
-
-  if (tokens.length < 4) {
+  const trimmed = input.trim()
+  if (!trimmed || FOUR_NUMBERS_ONLY_REGEX.test(trimmed)) {
     return null
   }
 
-  let endIndex = tokens.length - 1
-  const trailingNumbers: number[] = []
-
-  while (
-    endIndex >= 0 &&
-    trailingNumbers.length < 4 &&
-    NUMBER_TOKEN_REGEX.test(tokens[endIndex])
-  ) {
-    trailingNumbers.unshift(Number(tokens[endIndex]))
-    endIndex -= 1
-  }
-
-  if (trailingNumbers.length < 3 || endIndex < 0) {
-    return null
-  }
-
+  let prefix: string
   let kcal: number
   let carb: number
   let pro: number
   let fat: number
 
-  if (trailingNumbers.length === 4) {
-    kcal = trailingNumbers[0]
-    carb = trailingNumbers[1]
-    pro = trailingNumbers[2]
-    fat = trailingNumbers[3]
+  const fourMatch = trimmed.match(TRAILING_FOUR_NUTRIENTS_REGEX)
+  if (fourMatch) {
+    prefix = fourMatch[1].trim()
+    kcal = Number(fourMatch[2])
+    carb = Number(fourMatch[3])
+    pro = Number(fourMatch[4])
+    fat = Number(fourMatch[5])
   } else {
-    carb = trailingNumbers[0]
-    pro = trailingNumbers[1]
-    fat = trailingNumbers[2]
+    const threeMatch = trimmed.match(TRAILING_THREE_NUTRIENTS_REGEX)
+    if (!threeMatch) {
+      return null
+    }
+
+    prefix = threeMatch[1].trim()
+    carb = Number(threeMatch[2])
+    pro = Number(threeMatch[3])
+    fat = Number(threeMatch[4])
     kcal = Math.round(calculateKCAL({ carb, pro, fat }))
+  }
+
+  const prefixTokens = prefix.split(/\s+/).filter(Boolean)
+  if (prefixTokens.length === 0) {
+    return null
   }
 
   let qty = 1
   let unit = 'srv'
+  let endIndex = prefixTokens.length - 1
 
-  const qtyUnitMatch = tokens[endIndex].match(QTY_UNIT_REGEX)
+  const qtyUnitMatch = prefixTokens[endIndex].match(QTY_UNIT_REGEX)
   if (qtyUnitMatch && endIndex > 0) {
     qty = Number(qtyUnitMatch[1])
     unit = qtyUnitMatch[2]
     endIndex -= 1
   }
 
-  const name = tokens.slice(0, endIndex + 1).join(' ').trim()
+  const name = prefixTokens.slice(0, endIndex + 1).join(' ').trim()
   if (!name) {
     return null
   }
