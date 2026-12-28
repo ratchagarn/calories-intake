@@ -14,6 +14,7 @@ import styled from '@emotion/styled'
 import useDB from '@/hooks/useDB'
 
 import PopupTitle from '@/components/PopupTitle'
+import CloudSyncSection from '@/components/CloudSyncSection'
 import { foodPresetData, exportFoodsToJSON } from '@/constant/foodPresetData'
 
 interface SettingsPopupProps {
@@ -60,7 +61,7 @@ const SettingsPopup = ({ visible, onClose }: SettingsPopupProps) => {
     <Popup
       visible={visible}
       onMaskClick={onClose}
-      bodyStyle={{ minHeight: 400, height: '80vh' }}
+      bodyStyle={{ minHeight: 400, height: '80vh', overflowY: 'auto' }}
     >
       <PopupTitle title="Settings" onClose={onClose} />
       <List>
@@ -109,6 +110,8 @@ const SettingsPopup = ({ visible, onClose }: SettingsPopupProps) => {
           }
         />
       </List>
+
+      <CloudSyncSection visible={Boolean(visible)} />
 
       <Space direction="vertical" block>
         <SettingsButtonContainer>
