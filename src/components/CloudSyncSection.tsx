@@ -54,37 +54,72 @@ const CloudSyncSection = ({ visible }: CloudSyncSectionProps) => {
 
     setAuthError('')
 
-    return renderGoogleSignInButton({
-      container,
-      clientId: syncConfig.googleClientId,
-      onCredential: async (idToken) => {
-        setAuthBusy(true)
-        setAuthError('')
+    let cancelled = false
+    let rafId: number | null = null
+    let cleanupButton: (() => void) | undefined
+    let attempts = 0
+    const maxAttempts = 10
 
-        const result = await authClient.exchangeGoogleIdToken(idToken)
-        setAuthBusy(false)
+    const mountButton = () => {
+      if (cancelled) {
+        return
+      }
 
-        if (result.status === 'ok') {
-          Toast.show({ content: 'Signed in', duration: 1000 })
-          return
-        }
+      const measuredWidth = Math.floor(container.clientWidth)
+      if (measuredWidth <= 0 && attempts < maxAttempts) {
+        attempts += 1
+        rafId = window.requestAnimationFrame(mountButton)
+        return
+      }
 
-        if (result.status === 'forbidden') {
-          setAuthError('This Google account is not authorized for sync.')
-          return
-        }
+      const buttonWidth =
+        measuredWidth > 0 ? Math.min(Math.max(measuredWidth, 200), 320) : 260
 
-        if (result.status === 'unauthorized') {
-          setAuthError('Google authentication failed. Please try again.')
-          return
-        }
+      cleanupButton = renderGoogleSignInButton({
+        container,
+        clientId: syncConfig.googleClientId,
+        buttonOptions: {
+          width: buttonWidth,
+        },
+        onCredential: async (idToken) => {
+          setAuthBusy(true)
+          setAuthError('')
 
-        setAuthError(result.message)
-      },
-      onError: (err) => {
-        setAuthError(err.message)
-      },
-    })
+          const result = await authClient.exchangeGoogleIdToken(idToken)
+          setAuthBusy(false)
+
+          if (result.status === 'ok') {
+            Toast.show({ content: 'Signed in', duration: 1000 })
+            return
+          }
+
+          if (result.status === 'forbidden') {
+            setAuthError('This Google account is not authorized for sync.')
+            return
+          }
+
+          if (result.status === 'unauthorized') {
+            setAuthError('Google authentication failed. Please try again.')
+            return
+          }
+
+          setAuthError(result.message)
+        },
+        onError: (err) => {
+          setAuthError(err.message)
+        },
+      })
+    }
+
+    rafId = window.requestAnimationFrame(mountButton)
+
+    return () => {
+      cancelled = true
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId)
+      }
+      cleanupButton?.()
+    }
   }, [visible, session])
 
   const handleCheckConnection = async () => {
@@ -182,13 +217,13 @@ const CloudSyncSection = ({ visible }: CloudSyncSectionProps) => {
             </List.Item>
           </>
         ) : (
-          <List.Item>
+          <SignInListItem>
             <SignInWrapper>
-              <div ref={buttonContainerRef} />
+              <GoogleButtonContainer ref={buttonContainerRef} />
               {authBusy && <MutedText>Signing in...</MutedText>}
               {authError && <StatusText isError>{authError}</StatusText>}
             </SignInWrapper>
-          </List.Item>
+          </SignInListItem>
         )}
       </List>
     </SectionWrapper>
@@ -207,12 +242,32 @@ const SectionHeader = styled.div`
   color: #666;
 `
 
+const SignInListItem = styled(List.Item)`
+  .adm-list-item-content-main {
+    min-height: 44px;
+    overflow: visible;
+  }
+`
+
 const SignInWrapper = styled.div`
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: stretch;
   gap: 8px;
+  width: 100%;
   padding: 4px 0;
+  overflow: visible;
+`
+
+const GoogleButtonContainer = styled.div`
+  width: 100%;
+  min-height: 44px;
+  overflow: visible;
+
+  iframe {
+    max-width: 100%;
+    min-height: 40px;
+  }
 `
 
 const ButtonRow = styled.div`

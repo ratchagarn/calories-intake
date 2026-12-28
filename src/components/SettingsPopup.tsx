@@ -33,10 +33,17 @@ const SettingsPopup = ({ visible, onClose }: SettingsPopupProps) => {
   const [targetInput, setTargetInput] = useState<string>(
     targetCaloriesIntake.toString()
   )
+  const [popupReady, setPopupReady] = useState<boolean>(false)
 
   useEffect(() => {
     setTargetInput(targetCaloriesIntake.toString())
   }, [targetCaloriesIntake])
+
+  useEffect(() => {
+    if (!visible) {
+      setPopupReady(false)
+    }
+  }, [visible])
   const handleOnSwitchChange = (name: string) => (checked: boolean) => {
     updateSettings({
       ...settings,
@@ -61,6 +68,8 @@ const SettingsPopup = ({ visible, onClose }: SettingsPopupProps) => {
     <Popup
       visible={visible}
       onMaskClick={onClose}
+      afterShow={() => setPopupReady(true)}
+      afterClose={() => setPopupReady(false)}
       bodyStyle={{ minHeight: 400, height: '80vh', overflowY: 'auto' }}
     >
       <PopupTitle title="Settings" onClose={onClose} />
@@ -111,7 +120,7 @@ const SettingsPopup = ({ visible, onClose }: SettingsPopupProps) => {
         />
       </List>
 
-      <CloudSyncSection visible={Boolean(visible)} />
+      <CloudSyncSection visible={Boolean(visible) && popupReady} />
 
       <Space direction="vertical" block>
         <SettingsButtonContainer>
