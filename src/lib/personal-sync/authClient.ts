@@ -39,6 +39,10 @@ interface WindowWithGoogle extends Window {
 }
 
 let gisScriptPromise: Promise<void> | null = null
+let initializedClientId: string | null = null
+let activeCredentialHandler:
+  | ((response: GoogleCredentialResponse) => void)
+  | null = null
 
 const getGoogleAccountsId = (): GoogleAccountsId | undefined => {
   if (typeof window === 'undefined') {
@@ -112,6 +116,18 @@ export const renderGoogleSignInButton = (
   options: RenderGoogleSignInButtonOptions
 ): (() => void) => {
   let cancelled = false
+  const credentialHandler = (response: GoogleCredentialResponse) => {
+    if (cancelled) {
+      return
+    }
+    if (!response.credential) {
+      options.onError?.(new Error('Google Sign-In did not return an ID token'))
+      return
+    }
+    options.onCredential(response.credential)
+  }
+
+  activeCredentialHandler = credentialHandler
 
   loadGoogleIdentityScript()
     .then(() => {
@@ -127,21 +143,15 @@ export const renderGoogleSignInButton = (
         return
       }
 
-      googleId.initialize({
-        client_id: options.clientId,
-        callback: (response) => {
-          if (cancelled) {
-            return
-          }
-          if (!response.credential) {
-            options.onError?.(
-              new Error('Google Sign-In did not return an ID token')
-            )
-            return
-          }
-          options.onCredential(response.credential)
-        },
-      })
+      if (initializedClientId !== options.clientId) {
+        googleId.initialize({
+          client_id: options.clientId,
+          callback: (response) => {
+            activeCredentialHandler?.(response)
+          },
+        })
+        initializedClientId = options.clientId
+      }
 
       options.container.innerHTML = ''
       googleId.renderButton(options.container, {
@@ -166,6 +176,9 @@ export const renderGoogleSignInButton = (
 
   return () => {
     cancelled = true
+    if (activeCredentialHandler === credentialHandler) {
+      activeCredentialHandler = null
+    }
   }
 }
 

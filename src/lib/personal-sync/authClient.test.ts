@@ -1,6 +1,6 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { createAuthClient } from './authClient'
+import { createAuthClient, renderGoogleSignInButton } from './authClient'
 import { createSyncClient } from './syncClient'
 import type { AuthSession, FetchLike, StorageLike } from './types'
 
@@ -172,5 +172,72 @@ describe('createAuthClient', () => {
     expect(result).toEqual({ status: 'unauthorized' })
     expect(authClient.getSession()).toBeNull()
     expect(listener).toHaveBeenCalledWith(null)
+  })
+})
+
+describe('renderGoogleSignInButton', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('initializes GIS only once per clientId and routes credentials to the latest handler', async () => {
+    let registeredCallback:
+      | ((response: { credential?: string }) => void)
+      | undefined
+    const initialize = vi.fn(
+      (config: {
+        client_id: string
+        callback: (response: { credential?: string }) => void
+      }) => {
+        registeredCallback = config.callback
+      }
+    )
+    const renderButton = vi.fn()
+
+    vi.stubGlobal('window', {
+      google: {
+        accounts: {
+          id: {
+            initialize,
+            renderButton,
+          },
+        },
+      },
+    })
+
+    const container = { innerHTML: '' } as HTMLElement
+    const firstHandler = vi.fn()
+    const secondHandler = vi.fn()
+
+    const cleanupFirst = renderGoogleSignInButton({
+      container,
+      clientId: 'client-id-123',
+      onCredential: firstHandler,
+    })
+    await Promise.resolve()
+
+    const cleanupSecond = renderGoogleSignInButton({
+      container,
+      clientId: 'client-id-123',
+      onCredential: secondHandler,
+    })
+    await Promise.resolve()
+
+    expect(initialize).toHaveBeenCalledTimes(1)
+    expect(renderButton).toHaveBeenCalledTimes(2)
+
+    // Cleaning up the superseded mount should not clear the active handler.
+    cleanupFirst()
+    registeredCallback?.({ credential: 'token-1' })
+
+    expect(firstHandler).not.toHaveBeenCalled()
+    expect(secondHandler).toHaveBeenCalledTimes(1)
+    expect(secondHandler).toHaveBeenCalledWith('token-1')
+
+    // Cleaning up the active mount should stop routing credentials.
+    cleanupSecond()
+    registeredCallback?.({ credential: 'token-2' })
+
+    expect(secondHandler).toHaveBeenCalledTimes(1)
   })
 })
