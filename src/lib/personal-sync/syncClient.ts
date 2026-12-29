@@ -83,6 +83,7 @@ export const createSyncClient = (config: SyncClientConfig): SyncClient => {
       response = await fetchFn(buildDocUrl(baseUrl, appId, docKey), {
         method: 'GET',
         headers,
+        cache: 'no-store',
         signal: options?.signal,
       })
     } catch (err: unknown) {

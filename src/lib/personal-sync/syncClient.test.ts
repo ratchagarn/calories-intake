@@ -46,6 +46,7 @@ describe('createSyncClient', () => {
         'https://sync.example.com/sync/calories-intake/foods',
         expect.objectContaining({
           method: 'GET',
+          cache: 'no-store',
           headers: {
             Authorization: 'Bearer jwt-token',
             'If-None-Match': '"v0-prev"',
