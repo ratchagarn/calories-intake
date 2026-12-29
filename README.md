@@ -4,5 +4,5 @@ Web App for notes food that you eat everyday (powered by [Vite](https://vitejs.d
 
 ### Development
 
-- `yarn dev`
+- `pnpm dev`
 - Open browser http://localhost:3500

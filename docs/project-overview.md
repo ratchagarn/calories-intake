@@ -10,9 +10,9 @@
 
 ## Scripts
 
-- `yarn dev`: Start the Vite dev server on `http://localhost:3500`
-- `yarn build`: Run `tsc && vite build`
-- `yarn preview`: Preview the production build
+- `pnpm dev`: Start the Vite dev server on `http://localhost:3500`
+- `pnpm build`: Run `tsc && vite build`
+- `pnpm preview`: Preview the production build
 
 ## Architecture
 

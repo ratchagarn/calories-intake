@@ -4,8 +4,8 @@ Unit tests use **Vitest** (`vitest.config.ts`) running in the `node` environment
 
 ## Commands
 
-- `yarn test`: Run all unit tests once (`vitest run`).
-- `yarn test:watch`: Run Vitest in watch mode.
+- `pnpm test`: Run all unit tests once (`vitest run`).
+- `pnpm test:watch`: Run Vitest in watch mode.
 
 ## Test Suites
 
