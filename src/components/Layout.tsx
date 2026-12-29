@@ -6,19 +6,46 @@ import { MoreOutline } from 'antd-mobile-icons'
 import styled from '@emotion/styled'
 
 import SettingsPopup from '@/components/SettingsPopup'
+import useDB from '@/hooks/useDB'
+import type { AggregateSyncStatus } from '@/hooks/useDB'
 
 interface LayoutProps {
   title: ReactNode
   backArrow?: boolean
 }
 
+const getSyncDotConfig = (
+  status: AggregateSyncStatus
+): { color: string; label: string } | null => {
+  switch (status) {
+    case 'syncing':
+      return { color: '#1677ff', label: 'Syncing' }
+    case 'pending':
+    case 'offline-pending':
+      return { color: '#ff8f1f', label: 'Offline / Pending' }
+    case 'error':
+      return { color: '#ff3141', label: 'Sync error' }
+    default:
+      return null
+  }
+}
+
 const Layout: FC<LayoutProps> = ({ title, children }) => {
+  const { sync } = useDB()
   const [settingsVisible, setSettingsPopupVisible] = useState<boolean>(false)
+  const syncDot = getSyncDotConfig(sync.status)
 
   const right = (
-    <div style={{ fontSize: 24 }}>
-      <MoreOutline onClick={() => setSettingsPopupVisible(true)} />
-    </div>
+    <RightActions onClick={() => setSettingsPopupVisible(true)}>
+      {syncDot && (
+        <SyncDot
+          color={syncDot.color}
+          title={syncDot.label}
+          aria-label={syncDot.label}
+        />
+      )}
+      <MoreOutline />
+    </RightActions>
   )
 
   return (
@@ -38,6 +65,21 @@ const Layout: FC<LayoutProps> = ({ title, children }) => {
 }
 
 export default Layout
+
+const RightActions = styled.div`
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 24px;
+  cursor: pointer;
+`
+
+const SyncDot = styled.span<{ color: string }>`
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: ${(props) => props.color};
+`
 
 const LayoutContainer = styled.div`
   display: flex;

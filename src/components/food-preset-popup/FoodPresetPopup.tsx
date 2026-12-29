@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, FC } from 'react'
+import { useEffect, useMemo, useRef, useState, FC } from 'react'
 import { Popup, SearchBar, Button, CheckList } from 'antd-mobile'
 import escapeStringRegexp from 'escape-string-regexp'
 import styled from '@emotion/styled'
@@ -8,7 +8,7 @@ import PopupTitle from '@/components/PopupTitle'
 
 import useDB from '@/hooks/useDB'
 
-import { foodPresetData, FoodPreset } from '@/constant/foodPresetData'
+import type { FoodPreset } from '@/constant/foodPresetData'
 
 import { FoodItemGroup } from './FoodItemGroup'
 import { FoodItem } from './FoodItem'
@@ -26,15 +26,27 @@ export const FoodPresetPopup: FC<FoodPresetPopupProps> = ({
   onSubmit,
   onClose,
 }) => {
-  const { recentFoods } = useDB()
-  const [data, setData] = useState<FoodPreset[]>(foodPresetData)
+  const { recentFoods, foodCatalog } = useDB()
+  const searchKeywordRef = useRef<string>('')
+  const [data, setData] = useState<FoodPreset[]>(foodCatalog)
   const [filteredRecentFoods, setFilteredRecentFoods] =
     useState<FoodPreset[]>(recentFoods)
   const [selectedValue, setSelectedValue] = useState<string>('')
 
   useEffect(() => {
-    setFilteredRecentFoods(recentFoods)
-  }, [recentFoods])
+    const keyword = searchKeywordRef.current
+    if (keyword.length < 2) {
+      setData(foodCatalog)
+      setFilteredRecentFoods(recentFoods)
+      return
+    }
+
+    const pattern = new RegExp(escapeStringRegexp(keyword.toLowerCase()))
+    setData(foodCatalog.filter((item) => pattern.test(item.name.toLowerCase())))
+    setFilteredRecentFoods(
+      recentFoods.filter((item) => pattern.test(item.name.toLowerCase()))
+    )
+  }, [foodCatalog, recentFoods])
 
   const debouncedSearch = useMemo(
     () =>
@@ -42,7 +54,7 @@ export const FoodPresetPopup: FC<FoodPresetPopupProps> = ({
         const lowerKeyword = keyword.toLowerCase()
         const pattern = new RegExp(escapeStringRegexp(lowerKeyword))
 
-        const result = foodPresetData.filter((item) =>
+        const result = foodCatalog.filter((item) =>
           pattern.test(item.name.toLowerCase())
         )
         const recentResult = recentFoods.filter((item) =>
@@ -52,13 +64,14 @@ export const FoodPresetPopup: FC<FoodPresetPopupProps> = ({
         setData(result)
         setFilteredRecentFoods(recentResult)
       }, 150),
-    [recentFoods]
+    [foodCatalog, recentFoods]
   )
 
   const handleOnSearchChange = (keyword: string) => {
+    searchKeywordRef.current = keyword
     if (keyword.length < 2) {
       debouncedSearch.cancel()
-      setData(foodPresetData)
+      setData(foodCatalog)
       setFilteredRecentFoods(recentFoods)
       return
     }
@@ -100,7 +113,7 @@ export const FoodPresetPopup: FC<FoodPresetPopupProps> = ({
             <CheckList
               value={selectedValue ? [selectedValue] : []}
               onChange={(val) => {
-                setSelectedValue(val[0] || '')
+                setSelectedValue(val[0] != null ? String(val[0]) : '')
               }}
             >
               {filteredRecentFoods.length === 0 ? (
@@ -117,7 +130,7 @@ export const FoodPresetPopup: FC<FoodPresetPopupProps> = ({
           <CheckList
             value={selectedValue ? [selectedValue] : []}
             onChange={(val) => {
-              setSelectedValue(val[0] || '')
+              setSelectedValue(val[0] != null ? String(val[0]) : '')
             }}
           >
             {data.length === 0 ? (

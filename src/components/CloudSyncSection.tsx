@@ -1,44 +1,62 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button, List, Toast } from 'antd-mobile'
+import dayjs from 'dayjs'
 import styled from '@emotion/styled'
 
+import useDB from '@/hooks/useDB'
+import type { AggregateSyncStatus } from '@/hooks/useDB'
 import { renderGoogleSignInButton } from '@/lib/personal-sync'
 import type { AuthSession } from '@/lib/personal-sync'
-import {
-  authClient,
-  SYNC_APP_ID,
-  SYNC_DOC_KEYS,
-  syncClient,
-  syncConfig,
-} from '@/services/personalSync'
+import { authClient, syncConfig } from '@/services/personalSync'
 
 interface CloudSyncSectionProps {
   visible: boolean
 }
 
-type ConnectionState =
-  | { kind: 'idle' }
-  | { kind: 'checking' }
-  | { kind: 'ok'; message: string }
-  | { kind: 'error'; message: string }
+const getStatusLabel = (status: AggregateSyncStatus): string => {
+  switch (status) {
+    case 'synced':
+      return 'Synced'
+    case 'syncing':
+      return 'Syncing...'
+    case 'pending':
+    case 'offline-pending':
+      return 'Offline / Pending'
+    case 'error':
+      return 'Error'
+    default:
+      return 'Ready'
+  }
+}
+
+const getStatusColor = (status: AggregateSyncStatus): string => {
+  switch (status) {
+    case 'synced':
+      return '#00b578'
+    case 'syncing':
+      return '#1677ff'
+    case 'pending':
+    case 'offline-pending':
+      return '#ff8f1f'
+    case 'error':
+      return '#ff3141'
+    default:
+      return '#666'
+  }
+}
 
 const CloudSyncSection = ({ visible }: CloudSyncSectionProps) => {
+  const { sync } = useDB()
   const [session, setSession] = useState<AuthSession | null>(() =>
     authClient.getSession()
   )
   const [authBusy, setAuthBusy] = useState<boolean>(false)
   const [authError, setAuthError] = useState<string>('')
-  const [connectionState, setConnectionState] = useState<ConnectionState>({
-    kind: 'idle',
-  })
   const buttonContainerRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     return authClient.subscribe((nextSession) => {
       setSession(nextSession)
-      if (!nextSession) {
-        setConnectionState({ kind: 'idle' })
-      }
     })
   }, [])
 
@@ -122,55 +140,19 @@ const CloudSyncSection = ({ visible }: CloudSyncSectionProps) => {
     }
   }, [visible, session])
 
-  const handleCheckConnection = async () => {
-    setConnectionState({ kind: 'checking' })
-
-    const result = await syncClient.pull<unknown>(
-      SYNC_APP_ID,
-      SYNC_DOC_KEYS.daily
-    )
-
-    if (result.status === 'updated') {
-      setConnectionState({
-        kind: 'ok',
-        message: `Connected (daily doc found, ETag: ${result.etag})`,
-      })
-      return
-    }
-
-    if (result.status === 'not-found') {
-      setConnectionState({
-        kind: 'ok',
-        message: 'Connected (no cloud data yet)',
-      })
-      return
-    }
-
-    if (result.status === 'unauthorized') {
-      setAuthError('Session expired. Please sign in again.')
-      return
-    }
-
-    if (result.status === 'not-modified') {
-      setConnectionState({
-        kind: 'ok',
-        message: 'Connected (up to date)',
-      })
-      return
-    }
-
-    setConnectionState({
-      kind: 'error',
-      message: `Connection failed: ${result.message}`,
-    })
+  const handleSyncNow = async () => {
+    await sync.syncNow()
   }
 
   const handleSignOut = () => {
     authClient.clearSession()
     setAuthError('')
-    setConnectionState({ kind: 'idle' })
     Toast.show({ content: 'Signed out', duration: 1000 })
   }
+
+  const formattedLastSynced = sync.lastSyncedAt
+    ? dayjs(sync.lastSyncedAt).format('YYYY-MM-DD HH:mm:ss')
+    : 'Never'
 
   return (
     <SectionWrapper>
@@ -186,24 +168,32 @@ const CloudSyncSection = ({ visible }: CloudSyncSectionProps) => {
         ) : session ? (
           <>
             <List.Item description={session.user.email}>Signed in as</List.Item>
-            {connectionState.kind !== 'idle' &&
-              connectionState.kind !== 'checking' && (
-                <List.Item>
-                  <StatusText isError={connectionState.kind === 'error'}>
-                    {connectionState.message}
-                  </StatusText>
-                </List.Item>
-              )}
+            <List.Item
+              extra={
+                <StatusBadge color={getStatusColor(sync.status)}>
+                  {getStatusLabel(sync.status)}
+                </StatusBadge>
+              }
+              description={
+                sync.error ? (
+                  <ErrorText>{sync.error}</ErrorText>
+                ) : (
+                  `Last synced: ${formattedLastSynced}`
+                )
+              }
+            >
+              Sync Status
+            </List.Item>
             <List.Item>
               <ButtonRow>
                 <Button
                   size="small"
                   color="primary"
                   fill="outline"
-                  loading={connectionState.kind === 'checking'}
-                  onClick={handleCheckConnection}
+                  loading={sync.isSyncing}
+                  onClick={handleSyncNow}
                 >
-                  Check Connection
+                  Sync Now
                 </Button>
                 <Button
                   size="small"
@@ -221,7 +211,7 @@ const CloudSyncSection = ({ visible }: CloudSyncSectionProps) => {
             <SignInWrapper>
               <GoogleButtonContainer ref={buttonContainerRef} />
               {authBusy && <MutedText>Signing in...</MutedText>}
-              {authError && <StatusText isError>{authError}</StatusText>}
+              {authError && <ErrorText>{authError}</ErrorText>}
             </SignInWrapper>
           </SignInListItem>
         )}
@@ -281,8 +271,14 @@ const MutedText = styled.div`
   color: #666;
 `
 
-const StatusText = styled.div<{ isError?: boolean }>`
+const StatusBadge = styled.span<{ color: string }>`
   font-size: 13px;
-  color: ${(props) => (props.isError ? '#ff3141' : '#00b578')};
+  font-weight: 500;
+  color: ${(props) => props.color};
+`
+
+const ErrorText = styled.div`
+  font-size: 13px;
+  color: #ff3141;
   word-break: break-word;
 `

@@ -39,3 +39,15 @@ export type {
   PushWithConflictResolutionParams,
   SyncPushOutcome,
 } from './syncEngine'
+
+export {
+  createDocSyncController,
+  nextMonotonicIso,
+} from './docSyncController'
+export type {
+  DocSyncController,
+  DocSyncControllerConfig,
+  DocSyncMeta,
+  DocSyncSnapshot,
+  DocSyncStatus,
+} from './docSyncController'

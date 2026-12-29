@@ -20,7 +20,7 @@ import { calculateKCAL, parseQuickFoodInput } from '@/helpers/utils'
 
 import { useNumberKeyboardWithForm } from '@/hooks/useNumberKeyboardWithForm'
 
-import { FoodPreset, foodPresetData } from '@/constant/foodPresetData'
+import { FoodPreset } from '@/constant/foodPresetData'
 
 import useDB from '@/hooks/useDB'
 import type { FoodDB } from '@/hooks/useDB'
@@ -49,7 +49,7 @@ const FoodForm: FC<FoodFormProps> = ({
   onDelete,
   onClose,
 }) => {
-  const { recentFoods } = useDB()
+  const { recentFoods, foodCatalog } = useDB()
   const [foodPresetVisible, setFoodPresetVisible] = useState<boolean>(false)
   const [quickInput, setQuickInput] = useState<string>('')
 
@@ -73,7 +73,7 @@ const FoodForm: FC<FoodFormProps> = ({
 
     const selectedFood =
       recentFoods.find((item) => item.id === id) ||
-      foodPresetData.find((item) => item.id === id)
+      foodCatalog.find((item) => item.id === id)
 
     if (!selectedFood) {
       alert('Food data not found!')
@@ -124,7 +124,7 @@ const FoodForm: FC<FoodFormProps> = ({
     onFinish?.({
       id: isUpdateMode ? initialValues.id : uuidv4(),
       name: values.name,
-      qty: values.qty,
+      qty: Number(values.qty),
       unit: values.unit,
       kcal: Number(values.kcal),
       carb: Number(values.carb),
