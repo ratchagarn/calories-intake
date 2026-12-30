@@ -52,9 +52,11 @@ const Layout: FC<LayoutProps> = ({ title, children }) => {
   return (
     <>
       <LayoutContainer>
-        <StyledNavbar backArrow={false} right={right}>
-          {title}
-        </StyledNavbar>
+        <HeaderSafeArea>
+          <StyledNavbar backArrow={false} right={right}>
+            {title}
+          </StyledNavbar>
+        </HeaderSafeArea>
         <PwaUpdateBanner />
         <Content>{children}</Content>
       </LayoutContainer>
@@ -88,11 +90,17 @@ const LayoutContainer = styled.div`
   flex-direction: column;
 `
 
-const StyledNavbar = styled(NavBar)`
-  position: relative;
+const HeaderSafeArea = styled.header`
+  position: sticky;
+  top: 0;
   z-index: 10;
-  background-color: white;
+  background-color: #ffffff;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 28px);
   box-shadow: 0 0 4px rgb(0 0 0 / 20%);
+`
+
+const StyledNavbar = styled(NavBar)`
+  background-color: #ffffff;
 `
 
 const Content = styled.div`
