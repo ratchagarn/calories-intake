@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="40%" r="72%">
+      <stop offset="0%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </radialGradient>
+  </defs>
+
+  <!-- Full-bleed opaque Deep Slate background -->
+  <rect width="512" height="512" fill="url(#bgGlow)" />
+
+  <!-- Foreground scaled to 0.80 so outer edge (r=154.4px) stays safely inside center 80% safe circle (r=204.8px) -->
+  <g transform="translate(256 256) scale(0.80) translate(-256 -256)">
+    <!-- 3-segment Macro Ring (r=174, stroke=38, 100deg arcs, 20deg gaps) -->
+    <g fill="none" stroke-width="38" stroke-linecap="round">
+      <!-- Intake Amber (#ff9f43): -80deg to 20deg -->
+      <path d="M 286.2 84.6 A 174 174 0 0 1 419.5 315.5" stroke="#ff9f43" />
+      <!-- Remain Emerald (#1dd1a1): 40deg to 140deg -->
+      <path d="M 389.3 367.8 A 174 174 0 0 1 122.7 367.8" stroke="#1dd1a1" />
+      <!-- Target Blue (#1367ef): 160deg to 260deg -->
+      <path d="M 92.5 315.5 A 174 174 0 0 1 225.8 84.6" stroke="#1367ef" />
+    </g>
+
+    <!-- Minimalist white calorie flame glyph -->
+    <path
+      d="M256 148
+         C268 186 308 206 318 252
+         C328 298 298 346 256 346
+         C214 346 184 306 188 262
+         C190 240 202 222 214 208
+         C212 228 220 240 228 242
+         C220 212 232 174 256 148 Z"
+      fill="#ffffff"
+    />
+    <!-- Subtle inner flame cutout -->
+    <path
+      d="M257 248
+         C265 268 282 280 282 302
+         C282 318 270 330 256 330
+         C242 330 230 318 230 302
+         C230 286 244 268 257 248 Z"
+      fill="#0f172a"
+      opacity="0.92"
+    />
+  </g>
+</svg>

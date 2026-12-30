@@ -11,7 +11,7 @@
 ## Scripts
 
 - `pnpm dev`: Start the Vite dev server on `http://localhost:3500`
-- `pnpm build`: Run `tsc && vite build`
+- `pnpm build`: Run `tsc && vite build && node scripts/generate-sw.mjs` (emits production bundle and self-contained `dist/sw.js`)
 - `pnpm preview`: Preview the production build
 
 ## Architecture
@@ -19,6 +19,11 @@
 - **Entry**: `src/main.tsx` -> `src/App.tsx` (`DBProvider`) -> `src/components/RootApp.tsx` (wrapped with `src/HOC/withSetup.tsx`).
 - **Setup**: `withSetup` verifies that required `localStorage` keys exist via `dbIsExists()` and initializes missing keys via `createDB()`.
 - **State Management**: `src/hooks/useDB.tsx` exposes `DBProvider` and `useDB()` as the single source of truth synchronized with `localStorage`.
+- **PWA & Deployment**:
+  - `scripts/generate-sw.mjs` generates a self-contained offline-first `dist/sw.js` via `workbox-build` (`generateSW`) with `inlineWorkboxRuntime: true`.
+  - No `runtimeCaching` rules are registered so cross-origin sync endpoints (`VITE_SYNC_API_URL`, `/sync/*`, `/auth/*`) and Google Identity Services (`accounts.google.com/gsi/*`) bypass the Service Worker completely.
+  - `src/hooks/usePwaUpdate.ts` registers `/sw.js` in production builds only, checks for updates on `visibilitychange` (5m cooldown) and every 60m, and renders `src/components/PwaUpdateBanner.tsx` to prompt reloads (with a bounded 3s `syncNow()` flush when signed in and dirty).
+  - `vercel.json` sets `Cache-Control: no-cache` for `/sw.js` and manifest files, immutable caching for `/assets/*`, and SPA fallback rewrites that exclude static assets and `/sw.js`.
 
 ### `localStorage` Keys
 

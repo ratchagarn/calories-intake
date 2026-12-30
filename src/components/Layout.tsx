@@ -5,6 +5,7 @@ import { NavBar } from 'antd-mobile'
 import { MoreOutline } from 'antd-mobile-icons'
 import styled from '@emotion/styled'
 
+import PwaUpdateBanner from '@/components/PwaUpdateBanner'
 import SettingsPopup from '@/components/SettingsPopup'
 import useDB from '@/hooks/useDB'
 import type { AggregateSyncStatus } from '@/hooks/useDB'
@@ -54,6 +55,7 @@ const Layout: FC<LayoutProps> = ({ title, children }) => {
         <StyledNavbar backArrow={false} right={right}>
           {title}
         </StyledNavbar>
+        <PwaUpdateBanner />
         <Content>{children}</Content>
       </LayoutContainer>
       <SettingsPopup
