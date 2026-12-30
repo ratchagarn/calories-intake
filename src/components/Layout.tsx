@@ -95,7 +95,7 @@ const HeaderSafeArea = styled.header`
   top: 0;
   z-index: 10;
   background-color: #ffffff;
-  padding-top: calc(env(safe-area-inset-top, 0px) + 28px);
+  padding-top: calc(env(safe-area-inset-top, 0px) + 16px);
   box-shadow: 0 0 4px rgb(0 0 0 / 20%);
 `
 
