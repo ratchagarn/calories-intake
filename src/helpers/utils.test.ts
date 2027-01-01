@@ -58,7 +58,7 @@ describe('displayFoodQtyAndUnit', () => {
 })
 
 describe('parseQuickFoodInput', () => {
-  it('parses name, qty+unit, and 3 macros with auto kcal', () => {
+  it('parses name, qty+unit, and 3 macros (no kcal, default multiplier 1)', () => {
     expect(parseQuickFoodInput('ข้าวมันไก่ 1จาน 60 25 20')).toEqual({
       name: 'ข้าวมันไก่',
       qty: 1,
@@ -66,21 +66,46 @@ describe('parseQuickFoodInput', () => {
       carb: 60,
       pro: 25,
       fat: 20,
-      kcal: 520,
       multiplier: 1,
     })
   })
 
-  it('parses explicit 4-number format (kcal carb pro fat)', () => {
-    expect(parseQuickFoodInput('Chicken Breast 150g 240 0 45 5')).toEqual({
-      name: 'Chicken Breast',
-      qty: 150,
-      unit: 'g',
-      kcal: 240,
-      carb: 0,
-      pro: 45,
-      fat: 5,
-      multiplier: 1,
+  it('supports positional macros with optional xM multiplier', () => {
+    expect(parseQuickFoodInput('ข้าวมันไก่ 1จาน 60;25;20;x2')).toEqual({
+      name: 'ข้าวมันไก่',
+      qty: 1,
+      unit: 'จาน',
+      carb: 60,
+      pro: 25,
+      fat: 20,
+      multiplier: 2,
+    })
+    expect(parseQuickFoodInput('ข้าวมันไก่ 1จาน 60 25 20 x1.5')).toEqual({
+      name: 'ข้าวมันไก่',
+      qty: 1,
+      unit: 'จาน',
+      carb: 60,
+      pro: 25,
+      fat: 20,
+      multiplier: 1.5,
+    })
+    expect(parseQuickFoodInput('ข้าวมันไก่ 1จาน 60/25/20/X0.5')).toEqual({
+      name: 'ข้าวมันไก่',
+      qty: 1,
+      unit: 'จาน',
+      carb: 60,
+      pro: 25,
+      fat: 20,
+      multiplier: 0.5,
+    })
+    expect(parseQuickFoodInput('ข้าวมันไก่ 1จาน (60 25 20 x1.5)')).toEqual({
+      name: 'ข้าวมันไก่',
+      qty: 1,
+      unit: 'จาน',
+      carb: 60,
+      pro: 25,
+      fat: 20,
+      multiplier: 1.5,
     })
   })
 
@@ -92,7 +117,6 @@ describe('parseQuickFoodInput', () => {
       carb: 60.5,
       pro: 25,
       fat: 19.5,
-      kcal: 518,
       multiplier: 1,
     })
   })
@@ -105,12 +129,53 @@ describe('parseQuickFoodInput', () => {
       carb: 60,
       pro: 25,
       fat: 20,
-      kcal: 520,
       multiplier: 1,
     })
   })
 
-  it('supports comma, semicolon, slash, and mixed nutrient separators', () => {
+  it('supports food name ending with a number + 3 macros', () => {
+    expect(parseQuickFoodInput('ไข่ต้ม 2 1 12 10')).toEqual({
+      name: 'ไข่ต้ม 2',
+      qty: 1,
+      unit: 'srv',
+      carb: 1,
+      pro: 12,
+      fat: 10,
+      multiplier: 1,
+    })
+  })
+
+  it('supports space-separated qty and known units without breaking non-unit names', () => {
+    expect(parseQuickFoodInput('หมูกระเทียม 150 g 5 38 12')).toEqual({
+      name: 'หมูกระเทียม',
+      qty: 150,
+      unit: 'g',
+      carb: 5,
+      pro: 38,
+      fat: 12,
+      multiplier: 1,
+    })
+    expect(parseQuickFoodInput('ไข่ต้ม 2 ฟอง 1 12 10')).toEqual({
+      name: 'ไข่ต้ม',
+      qty: 2,
+      unit: 'ฟอง',
+      carb: 1,
+      pro: 12,
+      fat: 10,
+      multiplier: 1,
+    })
+    expect(parseQuickFoodInput('ไก่ทอด 5 ดาว 10 20 15')).toEqual({
+      name: 'ไก่ทอด 5 ดาว',
+      qty: 1,
+      unit: 'srv',
+      carb: 10,
+      pro: 20,
+      fat: 15,
+      multiplier: 1,
+    })
+  })
+
+  it('supports comma, semicolon, slash, pipe, dash, en-dash, and mixed nutrient separators', () => {
     const expected = {
       name: 'ข้าวมันไก่',
       qty: 1,
@@ -118,7 +183,6 @@ describe('parseQuickFoodInput', () => {
       carb: 60,
       pro: 25,
       fat: 20,
-      kcal: 520,
       multiplier: 1,
     }
 
@@ -126,20 +190,106 @@ describe('parseQuickFoodInput', () => {
     expect(parseQuickFoodInput('ข้าวมันไก่ 1จาน 60;25;20')).toEqual(expected)
     expect(parseQuickFoodInput('ข้าวมันไก่ 1จาน 60/25/20')).toEqual(expected)
     expect(parseQuickFoodInput('ข้าวมันไก่ 1จาน 60, 25 / 20')).toEqual(expected)
-    expect(parseQuickFoodInput('ข้าวมันไก่ 1จาน 520:60/25/20')).toEqual(
-      expected
-    )
+    expect(parseQuickFoodInput('ข้าวมันไก่ 1จาน - 60 25 20')).toEqual(expected)
+    expect(parseQuickFoodInput('ข้าวมันไก่ 1จาน – 60/25/20')).toEqual(expected)
+    expect(parseQuickFoodInput('ข้าวมันไก่ 1จาน | 60 25 20')).toEqual(expected)
     expect(parseQuickFoodInput('ข้าว/ไก่ 1จาน 60/25/20')).toEqual({
       ...expected,
       name: 'ข้าว/ไก่',
     })
   })
 
+  it('supports unit-suffixed positional macros', () => {
+    expect(parseQuickFoodInput('หมูกระเทียม 150g 5g 38g 12g')).toEqual({
+      name: 'หมูกระเทียม',
+      qty: 150,
+      unit: 'g',
+      carb: 5,
+      pro: 38,
+      fat: 12,
+      multiplier: 1,
+    })
+  })
+
+  it('supports labeled macros in standard and mixed order with optional multiplier and parens', () => {
+    expect(parseQuickFoodInput('หมูกระเทียม 150g C5 P38 F12')).toEqual({
+      name: 'หมูกระเทียม',
+      qty: 150,
+      unit: 'g',
+      carb: 5,
+      pro: 38,
+      fat: 12,
+      multiplier: 1,
+    })
+    expect(parseQuickFoodInput('หมูกระเทียม 150g -C5 P38 F12')).toEqual({
+      name: 'หมูกระเทียม',
+      qty: 150,
+      unit: 'g',
+      carb: 5,
+      pro: 38,
+      fat: 12,
+      multiplier: 1,
+    })
+    expect(parseQuickFoodInput('หมูกระเทียม 150g C5 P38 F12 x1.5')).toEqual({
+      name: 'หมูกระเทียม',
+      qty: 150,
+      unit: 'g',
+      carb: 5,
+      pro: 38,
+      fat: 12,
+      multiplier: 1.5,
+    })
+    expect(parseQuickFoodInput('อกไก่ 150 g P38 C0 F4 M2')).toEqual({
+      name: 'อกไก่',
+      qty: 150,
+      unit: 'g',
+      carb: 0,
+      pro: 38,
+      fat: 4,
+      multiplier: 2,
+    })
+    expect(parseQuickFoodInput('หมูกระเทียม 150g (C:5g P:38g F:12g x2)')).toEqual(
+      {
+        name: 'หมูกระเทียม',
+        qty: 150,
+        unit: 'g',
+        carb: 5,
+        pro: 38,
+        fat: 12,
+        multiplier: 2,
+      }
+    )
+    expect(
+      parseQuickFoodInput('Chicken 150g carb=0g, protein=45g, fat=5g')
+    ).toEqual({
+      name: 'Chicken',
+      qty: 150,
+      unit: 'g',
+      carb: 0,
+      pro: 45,
+      fat: 5,
+      multiplier: 1,
+    })
+  })
+
   it('returns null for invalid inputs', () => {
     expect(parseQuickFoodInput('')).toBeNull()
     expect(parseQuickFoodInput('ข้าวมันไก่ 60 25')).toBeNull()
+    expect(parseQuickFoodInput('ข้าวมันไก่ 150g 60 25')).toBeNull()
     expect(parseQuickFoodInput('60 25 20')).toBeNull()
     expect(parseQuickFoodInput('100 60 25 20')).toBeNull()
     expect(parseQuickFoodInput('100/60/25/20')).toBeNull()
+    expect(parseQuickFoodInput('123 60 25 20')).toBeNull()
+    expect(parseQuickFoodInput('C60 P25 F20')).toBeNull()
+    expect(parseQuickFoodInput('ข้าว C60 P25')).toBeNull()
+    expect(parseQuickFoodInput('หมูกระเทียม 150g (C5 P38)')).toBeNull()
+    expect(
+      parseQuickFoodInput('หมูกระเทียม 150g (280kcal C:5g P:38g F:12g)')
+    ).toBeNull()
+    expect(parseQuickFoodInput('ข้าว C10 C20 P5 F5')).toBeNull()
+    expect(parseQuickFoodInput('ข้าวมันไก่ 1จาน 60;25;20;x0')).toBeNull()
+    expect(parseQuickFoodInput('ข้าวมันไก่ 1จาน 60 25 20 x0.00')).toBeNull()
+    expect(parseQuickFoodInput('หมูกระเทียม 150g C5 P38 F12 x0')).toBeNull()
+    expect(parseQuickFoodInput('หมูกระเทียม 150g C5 P38 F12 M0')).toBeNull()
   })
 })

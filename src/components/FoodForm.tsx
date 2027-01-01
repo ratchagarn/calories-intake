@@ -102,12 +102,17 @@ const FoodForm: FC<FoodFormProps> = ({
 
     if (!parsed) {
       Toast.show({
-        content: 'Format: Name [qtyUnit] carb pro fat',
+        content: 'Format: Name [qtyUnit] carb pro fat [xM]',
       })
       return
     }
 
-    form.setFieldsValue(parsed)
+    form.setFieldsValue({
+      ...parsed,
+      // Use '' (not undefined): antd-mobile Input's usePropsValue ignores undefined
+      // updates and leaves the previous kcal value displayed in edit mode.
+      kcal: '' as unknown as number,
+    })
     setQuickInput('')
     onNumberKeyboardClose()
   }
